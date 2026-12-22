@@ -64,6 +64,10 @@ def classify_batch(items: list[dict], *, retries: int = 2, timeout: float = 30.0
             if resp.status_code in (429, 500, 502, 503, 504) and attempt < retries:
                 time.sleep(2 ** attempt)  # 1s, 2s
                 continue
+            if resp.status_code >= 400:
+                # log Google's error message (never the key) so failures are easy to debug
+                detail = resp.json().get("error", {}).get("message", "") if resp.headers.get("content-type", "").startswith("application/json") else ""
+                log.warning("Gemini %s: %s", resp.status_code, detail[:300])
             resp.raise_for_status()
             text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
             parsed = json.loads(text)
