@@ -37,7 +37,7 @@ class LLMError(RuntimeError):
     pass
 
 
-def classify_batch(items: list[dict], *, retries: int = 2, timeout: float = 30.0) -> dict[int, str]:
+def classify_batch(items: list[dict], *, retries: int = 2, timeout: float = 60.0) -> dict[int, str]:
     """items: [{"id": 0, "text": "SWIGGY", "direction": "debit"}] -> {0: "FOOD_DINING"}.
 
     Retries on rate limits / server errors with exponential backoff.
@@ -55,6 +55,9 @@ def classify_batch(items: list[dict], *, retries: int = 2, timeout: float = 30.0
             "responseSchema": RESPONSE_SCHEMA,
         },
     }
+    if settings.gemini_thinking_level:
+        # simple classification needs little "thinking"; less thinking = faster answers
+        body["generationConfig"]["thinkingConfig"] = {"thinkingLevel": settings.gemini_thinking_level}
     url = API.format(model=settings.gemini_model)
     headers = {"x-goog-api-key": settings.gemini_api_key}  # key in a header, never in the URL/logs
 

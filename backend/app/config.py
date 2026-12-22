@@ -8,7 +8,8 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./local.db"
     jwt_secret: str = "dev-only-secret-change-me"
     gemini_api_key: str = ""
-    gemini_model: str = "gemini-flash-latest"  # alias Google keeps pointed at the current Flash model
+    gemini_model: str = "gemini-flash-lite-latest"  # alias Google keeps pointed at the current Flash-Lite model
+    gemini_thinking_level: str = ""  # e.g. "low"; empty = model default (fast enough for Flash-Lite)
 
     access_token_minutes: int = 15
     refresh_token_days: int = 7
