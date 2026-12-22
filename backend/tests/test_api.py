@@ -84,3 +84,19 @@ def test_rate_limit(client, auth_headers, monkeypatch):
     codes = [client.post("/api/analyses", headers=auth_headers, files={"file": ("a.csv", content, "text/csv")}).status_code
              for _ in range(3)]
     assert codes == [201, 201, 429]
+
+
+def test_recategorise_applies_to_whole_merchant(client, auth_headers):
+    content = (SAMPLES / "sbi_irregular_income.csv").read_bytes()
+    a = client.post("/api/analyses", headers=auth_headers, files={"file": ("m.csv", content, "text/csv")}).json()
+    assert a["summary"]["eligibility"]["existing_emi_total"] == 3100
+    idx = next(i for i, t in enumerate(a["transactions"]) if "TVS CREDIT" in t["description"])
+    url = f"/api/analyses/{a['id']}/transactions/{idx}"
+
+    one = client.patch(url, headers=auth_headers, json={"category": "OTHER", "apply_to_merchant": False}).json()
+    assert one["summary"]["eligibility"]["existing_emi_total"] == 3100  # other months still look like an EMI
+
+    all_ = client.patch(url, headers=auth_headers, json={"category": "OTHER"}).json()
+    tvs = [t for t in all_["transactions"] if "TVS CREDIT" in t["description"]]
+    assert all(t["category"] == "OTHER" and t["source"] == "user" for t in tvs)
+    assert all_["summary"]["eligibility"]["existing_emi_total"] == 0

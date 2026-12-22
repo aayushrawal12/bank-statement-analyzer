@@ -32,9 +32,10 @@ export default function AnalysisPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [path, attempt])
 
-  async function changeCategory(index, category) {
+  async function changeCategory(index, category, applyToMerchant) {
     try {
-      setData(await api(`/api/analyses/${analysisId}/transactions/${index}`, { method: 'PATCH', body: { category } }))
+      const body = { category, apply_to_merchant: applyToMerchant }
+      setData(await api(`/api/analyses/${analysisId}/transactions/${index}`, { method: 'PATCH', body }))
     } catch (e) {
       setError(e.message)
     }

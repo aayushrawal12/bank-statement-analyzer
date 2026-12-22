@@ -15,6 +15,7 @@ export default function TransactionsTable({ transactions, editable, onChangeCate
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('')
   const [page, setPage] = useState(0)
+  const [applyToMerchant, setApplyToMerchant] = useState(true)
 
   // keep the original index: the API identifies a transaction by its position
   const rows = useMemo(() => {
@@ -40,7 +41,14 @@ export default function TransactionsTable({ transactions, editable, onChangeCate
           {categories.map((c) => <option key={c} value={c}>{label(c)}</option>)}
         </select>
       </div>
-      {!editable && <p className="mb-3 text-xs text-slate-400">Log in and upload a statement to correct categories.</p>}
+      {editable ? (
+        <label className="mb-3 flex items-center gap-2 text-xs text-slate-500">
+          <input type="checkbox" checked={applyToMerchant} onChange={(e) => setApplyToMerchant(e.target.checked)} />
+          When I change a category, apply it to every transaction from the same merchant
+        </label>
+      ) : (
+        <p className="mb-3 text-xs text-slate-400">Log in and upload a statement to correct categories.</p>
+      )}
 
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
@@ -59,7 +67,7 @@ export default function TransactionsTable({ transactions, editable, onChangeCate
                 <td className="max-w-md truncate py-2 pr-3" title={t.description}>{t.description}</td>
                 <td className="whitespace-nowrap py-2 pr-3">
                   {editable ? (
-                    <select value={t.category} onChange={(e) => onChangeCategory(t.index, e.target.value)}
+                    <select value={t.category} onChange={(e) => onChangeCategory(t.index, e.target.value, applyToMerchant)}
                       className="rounded border border-slate-200 px-1 py-0.5 text-xs">
                       {CATEGORIES_BY_DIRECTION[t.direction].map((c) => <option key={c} value={c}>{label(c)}</option>)}
                     </select>

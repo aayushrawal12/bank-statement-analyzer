@@ -12,3 +12,4 @@ class RefreshIn(BaseModel):
 
 class CategoryUpdate(BaseModel):
     category: str
+    apply_to_merchant: bool = True  # also change every other transaction from the same merchant
